@@ -52,7 +52,7 @@ Jede neue Version wird in einem neuen Branch erstellt, z.B.
     # Änderungen durchführen
     git add -A
     git commit -m "Was wurde geändert"
-    git push --set-upstream 
+    git push --set-upstream origin v2.0.1
 
 **Hinweis**: Tags in [docker-compose.yml](docker-compose.yml) sind ebenfalls nachzuführen.
 
@@ -62,7 +62,7 @@ Anschliessend können die Änderungen durchgeführt, getestet und lokal ins Repo
 
     git pull
     git checkout main
-    git merge 2.0.1
+    git merge v2.0.1
     git push
 
 Mehrere Instanzen
