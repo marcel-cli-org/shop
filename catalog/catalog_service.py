@@ -1,0 +1,63 @@
+# catalog_service.py
+from flask import Flask, jsonify, render_template_string
+import socket
+import setproctitle
+
+# Setzen des Prozessnamens
+setproctitle.setproctitle("catalog")
+
+app = Flask(__name__)
+
+products = [
+    {"id": 1, "name": "Land Rover Range Rover", "price": 150000},
+    {"id": 2, "name": "Land Rover Discovery", "price": 100000},
+    {"id": 3, "name": "Land Rover Defender", "price": 120000},
+    {"id": 4, "name": "BMW 3er", "price": 60000},
+    {"id": 5, "name": "BMW X5", "price": 100000},
+    {"id": 6, "name": "BMW i4", "price": 80000},
+    {"id": 7, "name": "Audi A4", "price": 60000},
+    {"id": 8, "name": "Audi Q5", "price": 70000},
+    {"id": 9, "name": "Audi e-tron", "price": 100000},
+    {"id": 10, "name": "Mercedes-Benz C-Klasse", "price": 70000},
+    {"id": 11, "name": "Mercedes-Benz GLE", "price": 100000},
+    {"id": 12, "name": "Mercedes-Benz EQS", "price": 140000},
+    {"id": 13, "name": "Toyota Corolla", "price": 35000},
+    {"id": 14, "name": "Toyota RAV4", "price": 45000},
+    {"id": 15, "name": "Toyota Highlander", "price": 60000},
+    {"id": 16, "name": "Tesla Model 3", "price": 55000},
+    {"id": 17, "name": "Tesla Model Y", "price": 70000},
+    {"id": 18, "name": "Tesla Model S", "price": 130000},
+    {"id": 19, "name": "Ford Mustang", "price": 60000},
+    {"id": 20, "name": "Ford Explorer", "price": 70000},
+    {"id": 21, "name": "Ford F-150", "price": 70000},
+    {"id": 22, "name": "Volkswagen Golf", "price": 45000},
+    {"id": 23, "name": "Volkswagen Tiguan", "price": 50000},
+    {"id": 24, "name": "Volkswagen ID.4", "price": 60000}
+]
+
+@app.route('/catalog/api', methods=['GET'])
+def get_products():
+    return jsonify(products)
+
+@app.route('/catalog', methods=['GET'])
+def get_products_html():
+    hostname = socket.gethostname()    
+    return f'''
+    <html>
+    <head>
+        <title>Catalog Service on {hostname}</title>
+    </head>
+    <body>
+        <div>
+            <h1>Catalog Service on {hostname}</h1>
+            <p>List of products</p>
+            <ul>
+                {''.join([f'<li>{product["name"]} (${product["price"]})</li>' for product in products])}
+            </ul>
+        </div>
+    </body>
+    </html>
+    '''
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=8080)

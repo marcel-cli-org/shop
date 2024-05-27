@@ -1,0 +1,78 @@
+from flask import Flask, request, Response, url_for
+import requests
+import socket
+import os
+import setproctitle
+
+# Setzen des Prozessnamens
+setproctitle.setproctitle("webshop-ms")
+
+app = Flask(__name__)
+
+# Get prefix from environment variable
+PREFIX = os.getenv('URL_PREFIX', '')
+SUFFIX = os.getenv('URL_SUFFIX', '')
+
+# Configuration for microservices
+SERVICES = {
+    'customer': f'http://customer{SUFFIX}:8080',
+    'catalog': f'http://catalog{SUFFIX}:8080',
+    'order': f'http://order{SUFFIX}:8080'
+}
+
+
+@app.route(f'/{PREFIX}')
+def index():
+    hostname = socket.gethostname()
+    customer_url = url_for('proxy_varied', service='customer', path='customer')
+    catalog_url = url_for('proxy_varied', service='catalog', path='catalog')
+    order_url = url_for('proxy_varied', service='order', path='order')
+    
+    return f'''
+    <html>
+    <head>
+        <title>Auto Shop on {hostname}</title>
+    </head>
+    <body>
+        <div>
+            <h1>Auto Shop on {hostname}</h1>
+            <ul>
+                <li><a href="{customer_url}">Customer Service</a></li>
+                <li><a href="{catalog_url}">Catalog Service</a></li>
+                <li><a href="{order_url}">Order Service</a></li>
+            </ul>
+        </div>
+    </body>
+    </html>
+    '''
+
+@app.route(f'/{PREFIX}/<service>/', defaults={'path': ''}, methods=['GET', 'POST', 'PUT', 'DELETE'])
+@app.route(f'/{PREFIX}/<service>/<path:path>', methods=['GET', 'POST', 'PUT', 'DELETE'])
+def proxy_varied(service, path):
+    if service not in SERVICES:
+        return Response(f"Service {service} not found", status=404)
+
+    # Construct the URL to forward the request to
+    service_url = f"{SERVICES[service]}/{path}"
+
+    # Forward the request to the appropriate microservice
+    if request.method == 'GET':
+        response = requests.get(service_url, params=request.args)
+    elif request.method == 'POST':
+        response = requests.post(service_url, json=request.get_json())
+    elif request.method == 'PUT':
+        response = requests.put(service_url, json=request.get_json())
+    elif request.method == 'DELETE':
+        response = requests.delete(service_url)
+    else:
+        return Response("Method not supported", status=405)
+
+    # Construct a Flask Response object from the response we got from the microservice
+    excluded_headers = ['content-encoding', 'content-length', 'transfer-encoding', 'connection']
+    headers = [(name, value) for name, value in response.raw.headers.items()
+               if name.lower() not in excluded_headers]
+
+    return Response(response.content, response.status_code, headers)
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=8080)

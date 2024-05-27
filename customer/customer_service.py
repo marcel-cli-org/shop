@@ -1,0 +1,42 @@
+# customer_service.py
+from flask import Flask, jsonify, render_template_string
+import socket
+import setproctitle
+
+# Setzen des Prozessnamens
+setproctitle.setproctitle("customer")
+
+app = Flask(__name__)
+
+customers = [
+    {"id": 1, "name": "John Doe", "email": "john.doe@example.com"},
+    {"id": 2, "name": "Jane Smith", "email": "jane.smith@example.com"},
+    {"id": 3, "name": "Bob Johnson", "email": "bob.johnson@example.com"}
+]
+
+@app.route('/customer/api', methods=['GET'])
+def get_customers():
+    return jsonify(customers)
+
+@app.route('/customer', methods=['GET'])
+def get_customers_html():
+    hostname = socket.gethostname()    
+    return f'''
+    <html>
+    <head>
+        <title>Customer Service on {hostname}</title>
+    </head>
+    <body>
+        <div>
+            <h1>Customer Service on {hostname}</h1>
+            <p>List of customers</p>
+            <ul>
+                {''.join([f'<li>{customer["name"]} ({customer["email"]})</li>' for customer in customers])}
+            </ul>
+        </div>
+    </body>
+    </html>
+    '''
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=8080)
