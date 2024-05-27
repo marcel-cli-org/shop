@@ -7,6 +7,25 @@ Einfacher WebShop implementiert als Microservice-Applikation.
 
 Dies Applikation kann mehrmals gestartet werden.
 
+Version 2.0.0
+-------------
+
+Version 2.0.0 mit ansprechender Oberfläche.
+
+**Images builden und Applikation ausführen**
+
+    podman compose up --build
+
+**Testen mittels**
+* [http://localhost:8080](http://localhost:8080)
+
+**Container Images in Registry abstellen**
+
+    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/customer:2.0.0
+    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/catalog:2.0.0
+    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:2.0.0
+    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/shop:2.0.0
+
 Version 1.0.0
 -------------
 
@@ -23,3 +42,49 @@ Version 1.0.0
     podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/catalog:1.0.0
     podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:1.0.0
     podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/shop:1.0.0
+
+Neue Version erstellen
+----------------------
+
+Jede neue Version wird in einem neuen Branch erstellt, z.B.
+
+    git checkout -b v2.0.1
+    # Änderungen durchführen
+    git add -A
+    git commit -m "Was wurde geändert"
+    git push --set-upstream 
+
+**Hinweis**: Tags in [docker-compose.yml](docker-compose.yml) sind ebenfalls nachzuführen.
+
+Anschliessend können die Änderungen durchgeführt, getestet und lokal ins Repository abgestellt (commit) werden.
+
+Änderungen in den `main` Branch integrieren
+
+    git pull
+    git checkout main
+    git merge 2.0.1
+    git push
+
+Mehrere Instanzen
+-----------------
+
+Die Applikation und [docker-compose.yml](docker-compose.yml) sind vorbereitet um mehrere Instanzen, z.B. für mehrere Mandanten, starten zu können.
+
+Vorgehen:
+* Neues Verzeichnis erstellen, z.B. `m1`
+* Datei `.env` mit den benötigten Variablen für Prefix und Port anlegen
+* [docker-compose.yml](docker-compose.yml) in neues Verzeichnis kopieren
+
+Beispiel für eine `m1/.env` Datei
+
+    WEBSHOP_PREFIX=""
+    WEBSHOP_SUFFIX="m1"    
+    WEBSHOP_PORT=8081
+
+Und zum Schluss, im neuen Verzeichnis, `podman compose up` ausführen.  
+
+Testen mit
+* [http://localhost:8081](http://localhost:8081)
+
+
+**Hinweis**: der `WEBSHOP_SUFFIX` wird hinter dem Container Namen angehängt, damit nicht bestehende Container verwendet werden.    

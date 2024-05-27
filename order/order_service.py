@@ -29,13 +29,14 @@ def get_orders_html():
     <html>
     <head>
         <title>Order Service on {hostname}</title>
+        <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet">
     </head>
     <body>
-        <div>
-            <h1>Order Service on {hostname}</h1>
-            <p>List of orders</p>
-            <ul>
-                {''.join([f'<li>Order #{order["id"]}: {order["product"]} (Quantity: {order["quantity"]}, Customer: {order["customer_name"]}, Customer ID: {order["customer_id"]}, Product ID: {order["product_id"]})</li>' for order in orders])}
+        <div class="container">
+            <h1 class="mt-4">Order Service on {hostname}</h1>
+            <p class="lead">List of orders</p>
+            <ul class="list-group">
+                {''.join([f'<li class="list-group-item">Order #{order["id"]}: {order["product"]} (Quantity: {order["quantity"]}, Customer: {order["customer_name"]}, Customer ID: {order["customer_id"]}, Product ID: {order["product_id"]})</li>' for order in orders])}
             </ul>
         </div>
     </body>

@@ -46,13 +46,14 @@ def get_products_html():
     <html>
     <head>
         <title>Catalog Service on {hostname}</title>
+        <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet">
     </head>
     <body>
-        <div>
-            <h1>Catalog Service on {hostname}</h1>
-            <p>List of products</p>
-            <ul>
-                {''.join([f'<li>{product["name"]} (${product["price"]})</li>' for product in products])}
+        <div class="container">
+            <h1 class="mt-4">Catalog Service on {hostname}</h1>
+            <p class="lead">List of products</p>
+            <ul class="list-group">
+                {''.join([f'<li class="list-group-item">{product["name"]} (${product["price"]})</li>' for product in products])}
             </ul>
         </div>
     </body>

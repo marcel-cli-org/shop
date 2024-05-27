@@ -25,13 +25,14 @@ def get_customers_html():
     <html>
     <head>
         <title>Customer Service on {hostname}</title>
+        <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet">
     </head>
     <body>
-        <div>
-            <h1>Customer Service on {hostname}</h1>
-            <p>List of customers</p>
-            <ul>
-                {''.join([f'<li>{customer["name"]} ({customer["email"]})</li>' for customer in customers])}
+        <div class="container">
+            <h1 class="mt-4">Customer Service on {hostname}</h1>
+            <p class="lead">List of customers</p>
+            <ul class="list-group">
+                {''.join([f'<li class="list-group-item">{customer["name"]} ({customer["email"]})</li>' for customer in customers])}
             </ul>
         </div>
     </body>

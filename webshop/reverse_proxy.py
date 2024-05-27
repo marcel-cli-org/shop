@@ -32,14 +32,15 @@ def index():
     <html>
     <head>
         <title>Auto Shop on {hostname}</title>
+        <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet">
     </head>
     <body>
-        <div>
-            <h1>Auto Shop on {hostname}</h1>
-            <ul>
-                <li><a href="{customer_url}">Customer Service</a></li>
-                <li><a href="{catalog_url}">Catalog Service</a></li>
-                <li><a href="{order_url}">Order Service</a></li>
+        <div class="container">
+            <h1 class="mt-4">Auto Shop on {hostname}</h1>
+            <ul class="list-group">
+                <li class="list-group-item"><a href="{customer_url}">Customer</a></li>
+                <li class="list-group-item"><a href="{catalog_url}">Catalog</a></li>
+                <li class="list-group-item"><a href="{order_url}">Order</a></li>
             </ul>
         </div>
     </body>
