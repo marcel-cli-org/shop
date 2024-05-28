@@ -7,6 +7,21 @@ Einfacher WebShop implementiert als Microservice-Applikation.
 
 Dies Applikation kann mehrmals gestartet werden.
 
+Die Applikation wurde grösstenteils mit [ChatGPT](https://chatgpt.com/) erstellt. 
+
+Um die Applikation zu starten, dieses Git Repository clonen, [Podman Desktop](https://podman-desktop.io/) installieren und innerhalb von Podman Desktop: Podman, Podman Composer aktivieren und eine PodMan Machine erstellen.
+
+Um die Applikation von Grund auf zu bauen, einen [ChatGPT](https://chatgpt.com/) Free Account erstellen und der nachfolgenden Dokumentation 
+ [hier](https://gitlab.com/ch-mc-b/autoshop-ms/edu/chatgpt) folgen.
+
+**Images builden und Applikation ausführen**
+
+    podman compose up --build
+
+**Testen mittels**
+
+* [http://localhost:8080](http://localhost:8080)    
+
 Version 2.0.3 (REST POST order)
 -------------
 
