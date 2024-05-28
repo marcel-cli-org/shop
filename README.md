@@ -7,7 +7,16 @@ Einfacher WebShop implementiert als Microservice-Applikation.
 
 Dies Applikation kann mehrmals gestartet werden.
 
-Version 2.0.1
+Version 2.0.2 (REST-Abfragen)
+-------------
+
+order holt Name Kunden und Produkt via REST-API von den anderen Services.
+
+**Testen mittels**
+
+* [http://localhost:8080](http://localhost:8080)
+
+Version 2.0.1 (REST-API)
 -------------
 
 Verbessertes REST-API, gezielte Abfrage eines Datensatzes mittels Id.
@@ -23,9 +32,9 @@ Verbessertes REST-API, gezielte Abfrage eines Datensatzes mittels Id.
     curl http://localhost:8080/order/order/api/1
     curl http://localhost:8080/order/order/api/2    
 
-Ohne /<id> werden alle Datensätze angezeigt.    
+Ohne /<id> werden alle Datensätze angezeigt.
 
-Version 2.0.0
+Version 2.0.0 (verbesserte Anzeige)
 -------------
 
 Version 2.0.0 mit ansprechender Oberfläche.
@@ -44,7 +53,7 @@ Version 2.0.0 mit ansprechender Oberfläche.
     podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:2.0.0
     podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/shop:2.0.0
 
-Version 1.0.0
+Version 1.0.0 (erste Version) 
 -------------
 
 **Images builden und Applikation ausführen**

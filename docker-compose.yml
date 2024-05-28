@@ -17,6 +17,8 @@ services:
     image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:2.0.0
     build:
       context: ./order
+    environment:
+      - URL_SUFFIX=${WEBSHOP_SUFFIX}            
 
   reverse-proxy:
     container_name: shop${WEBSHOP_SUFFIX}

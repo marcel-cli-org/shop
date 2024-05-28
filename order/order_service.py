@@ -1,6 +1,8 @@
 # order_service.py
 from flask import Flask, jsonify, render_template_string
 import socket
+import os
+import requests
 import setproctitle
 
 # Setzen des Prozessnamens
@@ -9,14 +11,36 @@ setproctitle.setproctitle("order")
 app = Flask(__name__)
 
 orders = [
-    {"id": 1, "product_id": 1, "product": "Land Rover Range Rover", "quantity": 1, "customer_id": 1, "customer_name": "John Doe"},
-    {"id": 2, "product_id": 4, "product": "BMW 3er", "quantity": 2, "customer_id": 2, "customer_name": "Jane Smith"},
-    {"id": 3, "product_id": 8, "product": "Audi Q5", "quantity": 1, "customer_id": 3, "customer_name": "Bob Johnson"},
-    {"id": 4, "product_id": 16, "product": "Tesla Model 3", "quantity": 3, "customer_id": 1, "customer_name": "John Doe"},
-    {"id": 5, "product_id": 19, "product": "Ford Mustang", "quantity": 1, "customer_id": 2, "customer_name": "Jane Smith"},
-    {"id": 6, "product_id": 22, "product": "Volkswagen Golf", "quantity": 2, "customer_id": 3, "customer_name": "Bob Johnson"},
-    {"id": 7, "product_id": 10, "product": "Mercedes-Benz C-Klasse", "quantity": 1, "customer_id": 1, "customer_name": "John Doe"}
+    {"id": 1, "product_id": 1, "quantity": 1, "customer_id": 1},
+    {"id": 2, "product_id": 4, "quantity": 2, "customer_id": 2},
+    {"id": 3, "product_id": 8, "quantity": 1, "customer_id": 3},
+    {"id": 4, "product_id": 16, "quantity": 3, "customer_id": 1},
+    {"id": 5, "product_id": 19, "quantity": 1, "customer_id": 2},
+    {"id": 6, "product_id": 22, "quantity": 2, "customer_id": 3},
+    {"id": 7, "product_id": 10, "quantity": 1, "customer_id": 1}
 ]
+
+# Get environment variable(s)
+SUFFIX = os.getenv('URL_SUFFIX', '')
+
+# REST Aufrufe nach Customer und Catalog
+    
+CUSTOMER_SERVICE_URL = f"http://customer{SUFFIX}:8080/customer/api/"
+PRODUCT_SERVICE_URL = f"http://catalog{SUFFIX}:8080/catalog/api/"
+
+def get_customer_name(customer_id):
+    response = requests.get(f"{CUSTOMER_SERVICE_URL}{customer_id}")
+    if response.status_code == 200:
+        return response.json().get('name', 'Unknown Customer')
+    return 'Unknown Customer'
+
+def get_product_name(product_id):
+    response = requests.get(f"{PRODUCT_SERVICE_URL}{product_id}")
+    if response.status_code == 200:
+        return response.json().get('name', 'Unknown Product')
+    return 'Unknown Product'    
+
+# REST-API 
 
 @app.route('/order/api', methods=['GET'])
 def get_orders():
@@ -26,30 +50,48 @@ def get_orders():
 def get_order_by_id(id):
     order = next((o for o in orders if o['id'] == id), None)
     if order:
+        order['customer_name'] = get_customer_name(order['customer_id'])
+        order['product_name'] = get_product_name(order['product_id'])
         return jsonify(order)
     else:
         return jsonify({"error": "Order not found"}), 404
 
-@app.route('/order', methods=['GET'])
-def get_orders_html():
+# HTML Ausgabe
+
+@app.route('/order')
+def order_page():
     hostname = socket.gethostname()
-    return f'''
-    <html>
+
+    enriched_orders = []
+    for order in orders:
+        order['customer_name'] = get_customer_name(order['customer_id'])
+        order['product_name'] = get_product_name(order['product_id'])
+        enriched_orders.append(order)
+
+    html = """
+    <!DOCTYPE html>
+    <html lang="en">
     <head>
-        <title>Order Service on {hostname}</title>
-        <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+        <title>Orders Service on {hostname}</title>
     </head>
     <body>
         <div class="container">
-            <h1 class="mt-4">Order Service on {hostname}</h1>
-            <p class="lead">List of orders</p>
-            <ul class="list-group">
-                {''.join([f'<li class="list-group-item">Order #{order["id"]}: {order["product"]} (Quantity: {order["quantity"]}, Customer: {order["customer_name"]}, Customer ID: {order["customer_id"]}, Product ID: {order["product_id"]})</li>' for order in orders])}
+            <h1 class="mt-5">Orders Service on {hostname}</h1>
+            <ul class="list-group mt-3">
+                {% for order in orders %}
+                <li class="list-group-item">
+                    Order #{{ order['id'] }} - Customer: {{ order['customer_name'] }} - Product: {{ order['product_name'] }} - Quantity: {{ order['quantity'] }}
+                </li>
+                {% endfor %}
             </ul>
         </div>
     </body>
     </html>
-    '''
+    """
+    return render_template_string(html, orders=enriched_orders)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080)
