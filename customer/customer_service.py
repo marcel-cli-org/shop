@@ -18,6 +18,14 @@ customers = [
 def get_customers():
     return jsonify(customers)
 
+@app.route('/customer/api/<int:id>')
+def get_customer_by_id(id):
+    customer = next((c for c in customers if c['id'] == id), None)
+    if customer:
+        return jsonify(customer)
+    else:
+        return jsonify({"error": "Customer not found"}), 404
+
 @app.route('/customer', methods=['GET'])
 def get_customers_html():
     hostname = socket.gethostname()    

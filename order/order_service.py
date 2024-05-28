@@ -22,6 +22,14 @@ orders = [
 def get_orders():
     return jsonify(orders)
 
+@app.route('/order/api/<int:id>')
+def get_order_by_id(id):
+    order = next((o for o in orders if o['id'] == id), None)
+    if order:
+        return jsonify(order)
+    else:
+        return jsonify({"error": "Order not found"}), 404
+
 @app.route('/order', methods=['GET'])
 def get_orders_html():
     hostname = socket.gethostname()

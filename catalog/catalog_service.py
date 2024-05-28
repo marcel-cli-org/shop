@@ -39,6 +39,14 @@ products = [
 def get_products():
     return jsonify(products)
 
+@app.route('/catalog/api/<int:id>')
+def get_product_by_id(id):
+    product = next((p for p in products if p['id'] == id), None)
+    if product:
+        return jsonify(product)
+    else:
+        return jsonify({"error": "Product not found"}), 404
+
 @app.route('/catalog', methods=['GET'])
 def get_products_html():
     hostname = socket.gethostname()    

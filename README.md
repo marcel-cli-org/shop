@@ -7,6 +7,24 @@ Einfacher WebShop implementiert als Microservice-Applikation.
 
 Dies Applikation kann mehrmals gestartet werden.
 
+Version 2.0.1
+-------------
+
+Verbessertes REST-API, gezielte Abfrage eines Datensatzes mittels Id.
+
+**Testen mittels**
+
+    curl http://localhost:8080/catalog/catalog/api/1
+    curl http://localhost:8080/catalog/catalog/api/4
+
+    curl http://localhost:8080/customer/customer/api/1
+    curl http://localhost:8080/customer/customer/api/2
+
+    curl http://localhost:8080/order/order/api/1
+    curl http://localhost:8080/order/order/api/2    
+
+Ohne /<id> werden alle Datensätze angezeigt.    
+
 Version 2.0.0
 -------------
 
