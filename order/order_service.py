@@ -75,11 +75,11 @@ def order_page():
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-        <title>Orders Service on {hostname}</title>
+        <title>Orders Service on {{hostname}}</title>
     </head>
     <body>
         <div class="container">
-            <h1 class="mt-5">Orders Service on {hostname}</h1>
+            <h1 class="mt-5">Orders Service on {{hostname}}</h1>
             <ul class="list-group mt-3">
                 {% for order in orders %}
                 <li class="list-group-item">
@@ -91,7 +91,7 @@ def order_page():
     </body>
     </html>
     """
-    return render_template_string(html, orders=enriched_orders)
+    return render_template_string(html, orders=enriched_orders,hostname=hostname)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080)
