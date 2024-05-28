@@ -7,6 +7,21 @@ Einfacher WebShop implementiert als Microservice-Applikation.
 
 Dies Applikation kann mehrmals gestartet werden.
 
+Version 2.0.3 (REST POST order)
+-------------
+
+Erstellen einer Bestellung (order) mittels REST-API
+
+**Testen mittels**
+
+    curl -X POST http://localhost:8080/order/order/api/new -H "Content-Type: application/json" -d '{
+            "product_id": 5,
+            "quantity": 3,
+            "customer_id": 3
+            }'
+
+Anschliessend Seite [http://localhost:8080/order/order](http://localhost:8080/order/order) neu laden.
+
 Version 2.0.2 (REST-Abfragen)
 -------------
 

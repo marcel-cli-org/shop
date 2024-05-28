@@ -1,5 +1,5 @@
 # order_service.py
-from flask import Flask, jsonify, render_template_string
+from flask import Flask, request, jsonify, render_template_string
 import socket
 import os
 import requests
@@ -46,7 +46,7 @@ def get_product_name(product_id):
 def get_orders():
     return jsonify(orders)
 
-@app.route('/order/api/<int:id>')
+@app.route('/order/api/<int:id>', methods=['GET'])
 def get_order_by_id(id):
     order = next((o for o in orders if o['id'] == id), None)
     if order:
@@ -55,6 +55,22 @@ def get_order_by_id(id):
         return jsonify(order)
     else:
         return jsonify({"error": "Order not found"}), 404
+
+@app.route('/order/api/new', methods=['POST'])
+def add_order():
+    if not request.json or not 'product_id' in request.json or not 'quantity' in request.json or not 'customer_id' in request.json:
+        return jsonify({"error": "Bad Request"}), 400
+    
+    new_id = max(order['id'] for order in orders) + 1 if orders else 1
+    new_order = {
+        "id": new_id,
+        "product_id": request.json['product_id'],
+        "quantity": request.json['quantity'],
+        "customer_id": request.json['customer_id']
+    }
+    
+    orders.append(new_order)
+    return jsonify(new_order), 201
 
 # HTML Ausgabe
 
