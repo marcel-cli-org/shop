@@ -1,4 +1,3 @@
-# order_service.py
 from flask import Flask, request, jsonify, render_template_string
 import socket
 import os
@@ -34,11 +33,12 @@ def get_customer_name(customer_id):
         return response.json().get('name', 'Unknown Customer')
     return 'Unknown Customer'
 
-def get_product_name(product_id):
+def get_product_details(product_id):
     response = requests.get(f"{PRODUCT_SERVICE_URL}{product_id}")
     if response.status_code == 200:
-        return response.json().get('name', 'Unknown Product')
-    return 'Unknown Product'    
+        product = response.json()
+        return product.get('name', 'Unknown Product'), product.get('price', 0)
+    return 'Unknown Product', 0
 
 # REST-API 
 
@@ -51,7 +51,8 @@ def get_order_by_id(id):
     order = next((o for o in orders if o['id'] == id), None)
     if order:
         order['customer_name'] = get_customer_name(order['customer_id'])
-        order['product_name'] = get_product_name(order['product_id'])
+        order['product_name'], order['product_price'] = get_product_details(order['product_id'])
+        order['total'] = order['quantity'] * order['product_price']
         return jsonify(order)
     else:
         return jsonify({"error": "Order not found"}), 404
@@ -81,7 +82,8 @@ def order_page():
     enriched_orders = []
     for order in orders:
         order['customer_name'] = get_customer_name(order['customer_id'])
-        order['product_name'] = get_product_name(order['product_id'])
+        order['product_name'], order['product_price'] = get_product_details(order['product_id'])
+        order['total'] = order['quantity'] * order['product_price']
         enriched_orders.append(order)
 
     html = """
@@ -91,23 +93,40 @@ def order_page():
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-        <title>Orders Service on {{hostname}}</title>
+        <title>Orders Service on {{ hostname }}</title>
     </head>
     <body>
         <div class="container">
-            <h1 class="mt-5">Orders Service on {{hostname}}</h1>
-            <ul class="list-group mt-3">
-                {% for order in orders %}
-                <li class="list-group-item">
-                    Order #{{ order['id'] }} - Customer: {{ order['customer_name'] }} - Product: {{ order['product_name'] }} - Quantity: {{ order['quantity'] }}
-                </li>
-                {% endfor %}
-            </ul>
+            <h1 class="mt-5">Orders Service on {{ hostname }}</h1>
+            <table class="table table-striped mt-3">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer Name</th>
+                        <th>Product Name</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ order['id'] }}</td>
+                        <td>{{ order['customer_name'] }}</td>
+                        <td>{{ order['product_name'] }}</td>
+                        <td>{{ order['quantity'] }}</td>
+                        <td>${{ order['product_price'] }}</td>
+                        <td>${{ order['total'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </body>
     </html>
     """
-    return render_template_string(html, orders=enriched_orders,hostname=hostname)
+    return render_template_string(html, orders=enriched_orders, hostname=hostname)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080)

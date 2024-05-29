@@ -22,6 +22,11 @@ Um die Applikation von Grund auf zu bauen, einen [ChatGPT](https://chatgpt.com/)
 
 * [http://localhost:8080](http://localhost:8080)    
 
+Version 2.1.0 (Tabellarische Darstellung, Total rechnen)
+-------------
+
+Verbesserte tabellarische Darstellung, Total rechnen.
+
 Version 2.0.3 (REST POST order)
 -------------
 
@@ -78,10 +83,7 @@ Version 2.0.0 mit ansprechender Oberfläche.
 
 **Container Images in Registry abstellen**
 
-    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/customer:2.0.0
-    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/catalog:2.0.0
-    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:2.0.0
-    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/shop:2.0.0
+    podman compose push
 
 Version 1.0.0 (erste Version) 
 -------------
@@ -95,10 +97,7 @@ Version 1.0.0 (erste Version)
 
 **Container Images in Registry abstellen**
 
-    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/customer:1.0.0
-    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/catalog:1.0.0
-    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:1.0.0
-    podman push registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/shop:1.0.0
+    podman compose push
 
 Neue Version erstellen
 ----------------------

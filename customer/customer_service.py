@@ -1,4 +1,3 @@
-# customer_service.py
 from flask import Flask, jsonify, render_template_string
 import socket
 import setproctitle
@@ -28,7 +27,8 @@ def get_customer_by_id(id):
 
 @app.route('/customer', methods=['GET'])
 def get_customers_html():
-    hostname = socket.gethostname()    
+    hostname = socket.gethostname()
+    table_rows = ''.join([f'<tr><td>{customer["id"]}</td><td>{customer["name"]}</td><td>{customer["email"]}</td></tr>' for customer in customers])
     return f'''
     <html>
     <head>
@@ -39,9 +39,18 @@ def get_customers_html():
         <div class="container">
             <h1 class="mt-4">Customer Service on {hostname}</h1>
             <p class="lead">List of customers</p>
-            <ul class="list-group">
-                {''.join([f'<li class="list-group-item">{customer["name"]} ({customer["email"]})</li>' for customer in customers])}
-            </ul>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {table_rows}
+                </tbody>
+            </table>
         </div>
     </body>
     </html>

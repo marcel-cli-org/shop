@@ -2,19 +2,19 @@
 services:
   customer-service:
     container_name: customer${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/customer:2.0.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/customer:2.1.0
     build:
       context: ./customer
 
   catalog-service:
     container_name: catalog${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/catalog:2.0.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/catalog:2.1.0
     build:
       context: ./catalog
 
   order-service:
     container_name: order${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:2.0.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:2.1.0
     build:
       context: ./order
     environment:
@@ -22,7 +22,7 @@ services:
 
   reverse-proxy:
     container_name: shop${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/shop:2.0.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/shop:2.1.0
     build:
       context: ./webshop
     ports:

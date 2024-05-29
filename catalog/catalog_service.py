@@ -1,4 +1,3 @@
-# catalog_service.py
 from flask import Flask, jsonify, render_template_string
 import socket
 import setproctitle
@@ -49,7 +48,8 @@ def get_product_by_id(id):
 
 @app.route('/catalog', methods=['GET'])
 def get_products_html():
-    hostname = socket.gethostname()    
+    hostname = socket.gethostname()
+    table_rows = ''.join([f'<tr><td>{product["id"]}</td><td>{product["name"]}</td><td>${product["price"]}</td></tr>' for product in products])
     return f'''
     <html>
     <head>
@@ -60,9 +60,18 @@ def get_products_html():
         <div class="container">
             <h1 class="mt-4">Catalog Service on {hostname}</h1>
             <p class="lead">List of products</p>
-            <ul class="list-group">
-                {''.join([f'<li class="list-group-item">{product["name"]} (${product["price"]})</li>' for product in products])}
-            </ul>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {table_rows}
+                </tbody>
+            </table>
         </div>
     </body>
     </html>
