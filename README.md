@@ -20,7 +20,18 @@ Um die Applikation von Grund auf zu bauen, einen [ChatGPT](https://chatgpt.com/)
 
 **Testen mittels**
 
-* [http://localhost:8080](http://localhost:8080)    
+* [http://localhost:8080](http://localhost:8080)   
+
+Version 3.0.0 (Metrics Data)
+-------------
+
+Die Services liefern nun Metric Daten für Prometheus.
+
+**Testen mittels**
+
+    curl localhost:8080/metrics             # Reverse Proxy / WebShop
+    curl localhost:8080/catalog/metrics     # Catalog, Customer oder Order
+
 
 Version 2.1.0 (Tabellarische Darstellung, Total rechnen)
 -------------
