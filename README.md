@@ -22,6 +22,11 @@ Um die Applikation von Grund auf zu bauen, einen [ChatGPT](https://chatgpt.com/)
 
 * [http://localhost:8080](http://localhost:8080)   
 
+Version 3.2.0 (Management Dashboard)
+-------------
+
+Implementierung des Management Dashboards mit Umsatzzahlen.
+
 Version 3.1.0 (Back Office)
 -------------
 

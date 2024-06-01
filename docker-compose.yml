@@ -22,7 +22,7 @@ services:
 
   reverse-proxy:
     container_name: shop${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/shop:3.1.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/shop:3.2.0
     build:
       context: ./webshop
     ports:
@@ -41,4 +41,10 @@ services:
     container_name: shipment${WEBSHOP_SUFFIX}
     image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/backoffice/shipment:3.1.0
     build:
-      context: ../backoffice/shipment                    
+      context: ../backoffice/shipment  
+      
+  sales-service:
+    container_name: sales${WEBSHOP_SUFFIX}
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/management/sales:3.2.0
+    build:
+      context: ../management/sales                           
