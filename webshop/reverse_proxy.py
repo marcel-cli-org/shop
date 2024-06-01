@@ -3,6 +3,8 @@ import requests
 import socket
 import os
 import setproctitle
+from prometheus_client import start_http_server, Counter, Histogram
+import time
 
 # Setzen des Prozessnamens
 setproctitle.setproctitle("webshop-ms")
@@ -74,6 +76,11 @@ def proxy_varied(service, path):
                if name.lower() not in excluded_headers]
 
     return Response(response.content, response.status_code, headers)
+
+@app.route('/metrics')
+def metrics():
+    from prometheus_client import generate_latest
+    return generate_latest(), 200
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080)

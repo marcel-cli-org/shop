@@ -3,6 +3,8 @@ import socket
 import os
 import requests
 import setproctitle
+from prometheus_client import start_http_server, Counter, Histogram
+import time
 
 # Setzen des Prozessnamens
 setproctitle.setproctitle("order")
@@ -127,6 +129,11 @@ def order_page():
     </html>
     """
     return render_template_string(html, orders=enriched_orders, hostname=hostname)
+
+@app.route('/metrics')
+def metrics():
+    from prometheus_client import generate_latest
+    return generate_latest(), 200
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080)
