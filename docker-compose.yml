@@ -2,19 +2,19 @@
 services:
   customer-service:
     container_name: customer${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/customer:3.1.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/customer:3.2.0
     build:
       context: ./customer
 
   catalog-service:
     container_name: catalog${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/catalog:3.1.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/catalog:3.2.0
     build:
       context: ./catalog
 
   order-service:
     container_name: order${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:3.1.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:3.2.0
     build:
       context: ./order
     environment:
@@ -33,13 +33,13 @@ services:
       
   invoicing-service:
     container_name: invoicing${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/backoffice/invoicing:3.1.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/backoffice/invoicing:3.2.0
     build:
       context: ../backoffice/invoicing 
       
   shipment-service:
     container_name: shipment${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/backoffice/shipment:3.1.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/backoffice/shipment:3.2.0
     build:
       context: ../backoffice/shipment  
       
@@ -47,4 +47,6 @@ services:
     container_name: sales${WEBSHOP_SUFFIX}
     image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/management/sales:3.2.0
     build:
-      context: ../management/sales                           
+      context: ../management/sales  
+    environment:
+      - URL_SUFFIX=${WEBSHOP_SUFFIX}                                 
