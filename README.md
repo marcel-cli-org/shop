@@ -22,6 +22,15 @@ Um die Applikation von Grund auf zu bauen, einen [ChatGPT](https://chatgpt.com/)
 
 * [http://localhost:8080](http://localhost:8080)   
 
+Version 3.1.0 (Back Office)
+-------------
+
+Implementierung der Back Office Services 
+* `invoicing` - Rechnungstellung
+* `shipment` - Versand
+
+Erweiterung von `reverse_proxy` um deren Anwahl und `docker-compose.yml` zum Starten.
+
 Version 3.0.0 (Metrics Data)
 -------------
 
