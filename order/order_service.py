@@ -82,11 +82,13 @@ def order_page():
     hostname = socket.gethostname()
 
     enriched_orders = []
+    total_all_orders = 0
     for order in orders:
         order['customer_name'] = get_customer_name(order['customer_id'])
         order['product_name'], order['product_price'] = get_product_details(order['product_id'])
         order['total'] = order['quantity'] * order['product_price']
         enriched_orders.append(order)
+        total_all_orders += order['total']
 
     html = """
     <!DOCTYPE html>
@@ -122,13 +124,17 @@ def order_page():
                         <td>${{ order['total'] }}</td>
                     </tr>
                     {% endfor %}
+                    <tr>
+                        <td colspan="5"><strong>Total</strong></td>
+                        <td><strong>${{ total_all_orders }}</strong></td>
+                    </tr>
                 </tbody>
             </table>
         </div>
     </body>
     </html>
     """
-    return render_template_string(html, orders=enriched_orders, hostname=hostname)
+    return render_template_string(html, orders=enriched_orders, hostname=hostname, total_all_orders=total_all_orders)
 
 @app.route('/metrics')
 def metrics():

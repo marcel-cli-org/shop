@@ -2,19 +2,19 @@
 services:
   customer-service:
     container_name: customer${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/customer:3.0.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/customer:3.1.0
     build:
       context: ./customer
 
   catalog-service:
     container_name: catalog${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/catalog:3.0.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/catalog:3.1.0
     build:
       context: ./catalog
 
   order-service:
     container_name: order${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:3.0.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/order:3.1.0
     build:
       context: ./order
     environment:
@@ -22,11 +22,23 @@ services:
 
   reverse-proxy:
     container_name: shop${WEBSHOP_SUFFIX}
-    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/shop:3.0.0
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/shop:3.1.0
     build:
       context: ./webshop
     ports:
       - "${WEBSHOP_PORT}:8080"
     environment:
       - URL_PREFIX=${WEBSHOP_PREFIX}
-      - URL_SUFFIX=${WEBSHOP_SUFFIX}        
+      - URL_SUFFIX=${WEBSHOP_SUFFIX}  
+      
+  invoicing-service:
+    container_name: invoicing${WEBSHOP_SUFFIX}
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/backoffice/invoicing:3.1.0
+    build:
+      context: ../backoffice/invoicing 
+      
+  shipment-service:
+    container_name: shipment${WEBSHOP_SUFFIX}
+    image: registry.gitlab.com/ch-mc-b/autoshop-ms/app/backoffice/shipment:3.1.0
+    build:
+      context: ../backoffice/shipment                    

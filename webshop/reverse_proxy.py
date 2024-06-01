@@ -19,7 +19,9 @@ SUFFIX = os.getenv('URL_SUFFIX', '')
 SERVICES = {
     'customer': f'http://customer{SUFFIX}:8080',
     'catalog': f'http://catalog{SUFFIX}:8080',
-    'order': f'http://order{SUFFIX}:8080'
+    'order': f'http://order{SUFFIX}:8080',
+    'invoicing': f'http://invoicing{SUFFIX}:8080',  
+    'shipment': f'http://shipment{SUFFIX}:8080' 
 }
 
 
@@ -29,6 +31,8 @@ def index():
     customer_url = url_for('proxy_varied', service='customer', path='customer')
     catalog_url = url_for('proxy_varied', service='catalog', path='catalog')
     order_url = url_for('proxy_varied', service='order', path='order')
+    invoicing_url = url_for('proxy_varied', service='invoicing', path='invoicing')  
+    shipment_url = url_for('proxy_varied', service='shipment', path='shipment')  
     
     return f'''
     <html>
@@ -43,6 +47,9 @@ def index():
                 <li class="list-group-item"><a href="{customer_url}">Customer</a></li>
                 <li class="list-group-item"><a href="{catalog_url}">Catalog</a></li>
                 <li class="list-group-item"><a href="{order_url}">Order</a></li>
+                <li class="list-group-item"></li>                
+                <li class="list-group-item"><a href="{invoicing_url}">Invoicing</a></li> 
+                <li class="list-group-item"><a href="{shipment_url}">Shipment</a></li> 
             </ul>
         </div>
     </body>
