@@ -5,9 +5,11 @@ info:
   version: 1.0.0
 servers:
   - url: http://dev.maas/webshop/order
-    description: Local development server
+    description: development server
+  - url: http://localhost/webshop/order
+    description: Local development server    
 paths:
-  /orders/api:
+  /order/api:
     get:
       summary: Get a list of orders
       operationId: getOrders
@@ -36,7 +38,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Order'
-  /orders/api/{orderId}:
+  /order/api/{orderId}:
     get:
       summary: Get details of a specific order
       operationId: getOrderById
