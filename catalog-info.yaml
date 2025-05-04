@@ -8,7 +8,6 @@ metadata:
     gitlab.com/project-slug: ch-mc-b/autoshop-ms/app/shop
     backstage.io/source-location: url:https://gitlab.com/ch-mc-b/autoshop-ms/app/shop
     backstage.io/techdocs-ref: url:https://gitlab.com/ch-mc-b/autoshop-ms/app/shop
-    gitlab.com/ci-pipeline: ch-mc-b/autoshop-ms/app/shop
 spec:
   owner: shop-team
 
@@ -21,6 +20,7 @@ metadata:
   description: Catalog service for managing product listings.
   annotations:
     backstage.io/kubernetes-id: catalog    
+    gitlab.com/ci-pipeline: ch-mc-b/autoshop-ms/app/shop
 spec:
   type: service
   lifecycle: production
@@ -51,6 +51,7 @@ metadata:
   description: Service for managing customer accounts.
   annotations:
     backstage.io/kubernetes-id: customer  
+    gitlab.com/ci-pipeline: ch-mc-b/autoshop-ms/app/shop
 spec:
   type: service
   lifecycle: production
@@ -84,6 +85,7 @@ metadata:
     gitlab.com/project-slug: ch-mc-b/autoshop-ms/app/shop
     backstage.io/source-location: url:https://gitlab.com/ch-mc-b/autoshop-ms/app/shop
     backstage.io/techdocs-ref: url:https://gitlab.com/ch-mc-b/autoshop-ms/app/shop        
+    gitlab.com/ci-pipeline: ch-mc-b/autoshop-ms/app/shop
 spec:
   type: service
   lifecycle: production
@@ -122,6 +124,7 @@ metadata:
   description: Frontend and backend for customer shopping experience.
   annotations:
     backstage.io/kubernetes-id: webshop    
+    gitlab.com/ci-pipeline: ch-mc-b/autoshop-ms/app/shop
 spec:
   type: website
   lifecycle: production
