@@ -4,10 +4,12 @@ info:
   description: API documentation for the Catalog Service.
   version: 1.0.0
 servers:
-  - url: http://localhost:8000
-    description: Local development server
+  - url: http://dev.maas/webshop/catalog
+    description: development server
+  - url: http://localhost/webshop/catalog
+    description: Local development server   
 paths:
-  /catalog/items:
+  /catalog/api:
     get:
       summary: Get all catalog items
       description: Retrieve a list of all items in the catalog.
@@ -20,7 +22,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/CatalogItem'
-  /catalog/items/{itemId}:
+  /catalog/api/{itemId}:
     get:
       summary: Get catalog item by ID
       description: Retrieve details of a specific catalog item by its ID.

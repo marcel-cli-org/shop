@@ -1,63 +1,65 @@
 openapi: 3.1.0
 info:
-  title: Catalog Service API
-  description: API documentation for the Catalog Service.
+  title: Customer Service API
+  description: API documentation for the Customer Service.
   version: 1.0.0
 servers:
-  - url: http://localhost:8000
-    description: Local development server
+  - url: http://dev.maas/webshop/customer
+    description: development server
+  - url: http://localhost/webshop/customer
+    description: Local development server 
 paths:
-  /catalog/items:
+  /customer/api:
     get:
-      summary: Get all catalog items
-      description: Retrieve a list of all items in the catalog.
+      summary: Get all customer items
+      description: Retrieve a list of all items in the customer.
       responses:
         '200':
-          description: A list of catalog items.
+          description: A list of customer items.
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/CatalogItem'
-  /catalog/items/{item_id}:
+                  $ref: '#/components/schemas/CustomerItem'
+  /customer/api/{item_id}:
     get:
-      summary: Get a catalog item by ID
-      description: Retrieve details of a specific catalog item by its ID.
+      summary: Get a customer item by ID
+      description: Retrieve details of a specific customer item by its ID.
       parameters:
         - name: item_id
           in: path
           required: true
-          description: The ID of the catalog item.
+          description: The ID of the customer item.
           schema:
             type: string
       responses:
         '200':
-          description: Details of the catalog item.
+          description: Details of the customer item.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CatalogItem'
+                $ref: '#/components/schemas/CustomerItem'
         '404':
           description: Item not found.
 components:
   schemas:
-    CatalogItem:
+    CustomerItem:
       type: object
       properties:
         id:
           type: string
-          description: The unique identifier for the catalog item.
+          description: The unique identifier for the customer item.
         name:
           type: string
-          description: The name of the catalog item.
+          description: The name of the customer item.
         description:
           type: string
-          description: A detailed description of the catalog item.
+          description: A detailed description of the customer item.
         price:
           type: number
           format: float
-          description: The price of the catalog item.
+          description: The price of the customer item.
         in_stock:
           type: boolean
-          description: Availability of the catalog item.
+          description: Availability of the customer item.
