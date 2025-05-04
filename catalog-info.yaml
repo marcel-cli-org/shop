@@ -35,7 +35,8 @@ spec:
   lifecycle: production
   owner: shop-team
   system: shop-system
-  definition: ./openapi/catalog.yaml
+  definition: 
+    $text: ./openapi/catalog.yaml
   providesApis:
     - shop-catalog-api
 
@@ -64,7 +65,8 @@ spec:
   lifecycle: production
   owner: shop-team
   system: shop-system
-  definition: ./openapi/customer.yaml
+  definition: 
+    $text: ./openapi/customer.yaml
   providesApis:
     - shop-customer-api
 
