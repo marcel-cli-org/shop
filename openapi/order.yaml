@@ -8,6 +8,8 @@ servers:
     description: development server
   - url: http://localhost/webshop/order
     description: Local development server    
+  - url: /webshop/order
+    description: Local development server       
 paths:
   /order/api:
     get:
