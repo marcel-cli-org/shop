@@ -4,10 +4,10 @@ info:
   description: API for managing orders in the AutoShop application.
   version: 1.0.0
 servers:
-  - url: http://localhost:8000
+  - url: http://dev.maas/webshop/order
     description: Local development server
 paths:
-  /orders:
+  /orders/api:
     get:
       summary: Get a list of orders
       operationId: getOrders
@@ -36,7 +36,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Order'
-  /orders/{orderId}:
+  /orders/api/{orderId}:
     get:
       summary: Get details of a specific order
       operationId: getOrderById
