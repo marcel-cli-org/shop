@@ -104,7 +104,9 @@ spec:
   definition: ./openapi/order.yaml
   providesApis:
     - shop-order-api
-
+  definition:
+    $text: ./openapi/order.yaml
+    
 # webshop
 ---
 apiVersion: backstage.io/v1alpha1
