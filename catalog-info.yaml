@@ -85,6 +85,11 @@ spec:
   dependsOn:
     - component:default/shop-catalog  
     - component:default/shop-customer  
+  providesApis:
+    - shop-order-api    
+  consumesApis:
+    - shop-catalog-api
+    - shop-customer-api
 
 ---
 apiVersion: backstage.io/v1alpha1
