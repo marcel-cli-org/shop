@@ -5,6 +5,7 @@ metadata:
   title: Shop System
   description: Contains services related to the customer-facing online shop, including catalog, customer accounts, orders, and the webshop.
   annotations:
+    gitlab.com/project-slug: ch-mc-b/autoshop-ms/app/shop
     backstage.io/techdocs-ref: .
 spec:
   owner: shop-team
