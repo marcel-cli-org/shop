@@ -60,10 +60,10 @@ Beispiel `order_new`:
 Aus dem Verzeichnis `mcp-server`:
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python server.py
+python3 server.py
 ```
 
 Der MCP-Endpunkt ist danach:
