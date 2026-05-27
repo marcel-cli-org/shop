@@ -89,60 +89,8 @@ MCP_TRANSPORT=stdio python server.py
 
 Wichtig: Den Build aus dem Root-Verzeichnis `autoshop-ms` starten, damit Docker sowohl `mcp-server` als auch `openapi` sieht.
 
-```bash
-docker build -f mcp-server/Dockerfile -t autoshop-mcp-wrapper:latest .
-docker run --rm -p 8000:8000 autoshop-mcp-wrapper:latest
-```
-
-## Kubernetes Deployment
-
-```bash
-kubectl apply -f - <<EOF
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: autoshop-mcp-wrapper
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: autoshop-mcp-wrapper
-  template:
-    metadata:
-      labels:
-        app: autoshop-mcp-wrapper
-    spec:
-      containers:
-        - name: autoshop-mcp-wrapper
-          image: autoshop-mcp-wrapper:latest
-          imagePullPolicy: IfNotPresent
-          ports:
-            - containerPort: 8000
-          env:
-            - name: OPENAPI_SPEC_DIR
-              value: /app/openapi
-            - name: MCP_TRANSPORT
-              value: streamable-http
-            - name: CATALOG_BASE_URL
-              value: http://catalog:8080
-            - name: CUSTOMER_BASE_URL
-              value: http://customer:8080
-            - name: ORDER_BASE_URL
-              value: http://order:8080
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: autoshop-mcp-wrapper
-spec:
-  selector:
-    app: autoshop-mcp-wrapper
-  ports:
-    - name: http
-      port: 8000
-      targetPort: 8000
-EOF
-```
+    docker build -f Dockerfile -t registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/mcp-server:3.2.0 .
+    docker run --rm -p 8000:8000 registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/mcp-server:3.2.0
 
 ## Testen
 
