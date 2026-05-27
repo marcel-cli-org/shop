@@ -60,11 +60,18 @@ Beispiel `order_new`:
 Aus dem Verzeichnis `mcp-server`:
 
 ```bash
-python3 -m venv .venv
+python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python3 server.py
+python server.py
 ```
+
+Git/Bash
+
+    python -m venv .venv
+    source .venv/Scripts/activate
+    pip install -r requirements.txt
+    python server.py
 
 Der MCP-Endpunkt ist danach:
 
@@ -137,14 +144,11 @@ spec:
 EOF
 ```
 
-## MCP Inspector
+## Testen
 
-```bash
-npx -y @modelcontextprotocol/inspector
-```
+Mittels test_live.py
 
-Dann verbinden mit:
-
-```text
-http://localhost:8000/mcp
-```
+    python test_live-py
+    
+Vorher muss catalog_service.py gestartet sein, ansonsten schlägt der letzte Call fehl.
+    

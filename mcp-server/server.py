@@ -1,31 +1,37 @@
-import contextlib
-import inspect
+"""
+Autoshop MCP Wrapper
+
+Liest OpenAPI-YAML-Dateien aus ../openapi und exponiert jede Operation mit
+operationId als MCP-Tool. Beim Tool-Aufruf wird der passende REST-Endpunkt
+gegen den internen Microservice aufgerufen, z. B. http://catalog:8080/catalog/api.
+"""
+
+from __future__ import annotations
+
+import asyncio
 import json
+import os
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
-from urllib.parse import urlencode
+from typing import Any, Callable
 
 import httpx
 import yaml
-import uvicorn
 from mcp.server.fastmcp import FastMCP
-from starlette.applications import Starlette
-from starlette.middleware.cors import CORSMiddleware
-from starlette.routing import Mount
 
 
-SPEC_DIR = Path(__file__).resolve().parent.parent / "openapi"
+DEFAULT_SPEC_DIR = Path(__file__).resolve().parent.parent / "openapi"
+DEFAULT_TIMEOUT_SECONDS = 15.0
 
-SERVICE_BASE_URLS = {
-    "catalog": "http://catalog:8080",
+# Interne Kubernetes/Docker-Service-Adressen. Können per Env überschrieben werden.
+# Beispiel: CATALOG_BASE_URL=http://catalog:8080
+DEFAULT_BASE_URLS = {
+    "catalog": "http://localhost:8080",
     "customer": "http://customer:8080",
     "order": "http://order:8080",
 }
-
-HOST = "0.0.0.0"
-PORT = 8080
 
 
 @dataclass(frozen=True)
@@ -33,196 +39,194 @@ class Operation:
     operation_id: str
     service: str
     method: str
-    path: str
     base_url: str
+    path_template: str
     summary: str
     description: str
-    path_params: list[str]
-    query_params: list[str]
-    has_body: bool
+    parameters: list[dict[str, Any]]
+    has_json_body: bool
+
+    @property
+    def url_template(self) -> str:
+        return f"{self.base_url.rstrip('/')}/{self.path_template.lstrip('/')}"
 
 
-def sanitize_identifier(name: str) -> str:
-    value = re.sub(r"\W", "_", name)
-    if not value:
-        value = "value"
-    if value[0].isdigit():
-        value = f"p_{value}"
-    return value
+def env_bool(name: str, default: bool = False) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "y", "on"}
 
 
-def load_yaml(path: Path) -> dict[str, Any]:
-    with path.open("r", encoding="utf-8") as handle:
-        data = yaml.safe_load(handle) or {}
-    if not isinstance(data, dict):
-        raise ValueError(f"{path} ist keine gültige OpenAPI-YAML-Datei")
-    return data
+def get_spec_dir() -> Path:
+    configured = os.getenv("OPENAPI_SPEC_DIR")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    return DEFAULT_SPEC_DIR.resolve()
 
 
-def service_name_from_file(path: Path) -> str:
-    return path.stem.lower()
+def detect_service_name(spec_path: Path, spec: dict[str, Any]) -> str:
+    """Primär Dateiname, sekundär info.title."""
+    stem = spec_path.stem.lower()
+    for service in DEFAULT_BASE_URLS:
+        if service in stem:
+            return service
+
+    title = str(spec.get("info", {}).get("title", "")).lower()
+    for service in DEFAULT_BASE_URLS:
+        if service in title:
+            return service
+
+    # Fallback: erster Teil der operationId oder Dateiname
+    return stem.replace("-", "_")
 
 
-def get_operation_id(service: str, method: str, path: str, operation: dict[str, Any]) -> str:
-    operation_id = operation.get("operationId")
-    if operation_id:
-        return sanitize_identifier(str(operation_id))
+def get_base_url(service: str, spec: dict[str, Any]) -> str:
+    env_name = f"{service.upper()}_BASE_URL"
+    if os.getenv(env_name):
+        return os.environ[env_name].rstrip("/")
 
-    cleaned_path = path.strip("/").replace("/", "_")
-    cleaned_path = cleaned_path.replace("{", "").replace("}", "")
-    cleaned_path = sanitize_identifier(cleaned_path)
-    return sanitize_identifier(f"{service}_{method.lower()}_{cleaned_path}")
+    if service in DEFAULT_BASE_URLS:
+        return DEFAULT_BASE_URLS[service].rstrip("/")
 
+    # Fallback auf ersten Server aus OpenAPI, falls kein Mapping existiert.
+    servers = spec.get("servers") or []
+    if servers and servers[0].get("url"):
+        return str(servers[0]["url"]).rstrip("/")
 
-def extract_parameters(
-    path_level: list[dict[str, Any]],
-    operation_level: list[dict[str, Any]],
-) -> tuple[list[str], list[str]]:
-    path_params: list[str] = []
-    query_params: list[str] = []
-
-    for param in [*path_level, *operation_level]:
-        if not isinstance(param, dict):
-            continue
-
-        name = param.get("name")
-        location = param.get("in")
-
-        if not name or not location:
-            continue
-
-        safe_name = sanitize_identifier(str(name))
-
-        if location == "path":
-            path_params.append(safe_name)
-        elif location == "query":
-            query_params.append(safe_name)
-
-    return sorted(set(path_params)), sorted(set(query_params))
+    raise ValueError(f"Keine baseUrl für Service '{service}' gefunden")
 
 
-def has_request_body(method: str, operation: dict[str, Any]) -> bool:
-    if "requestBody" in operation:
-        return True
-    return method.upper() in {"POST", "PUT", "PATCH"}
+def load_openapi_specs(spec_dir: Path) -> dict[str, Operation]:
+    if not spec_dir.exists():
+        raise FileNotFoundError(f"OpenAPI-Verzeichnis nicht gefunden: {spec_dir}")
 
+    operations: dict[str, Operation] = {}
+    files = sorted([*spec_dir.glob("*.yaml"), *spec_dir.glob("*.yml")])
+    if not files:
+        raise FileNotFoundError(f"Keine *.yaml/*.yml Dateien gefunden in: {spec_dir}")
 
-def load_operations() -> list[Operation]:
-    if not SPEC_DIR.exists():
-        raise FileNotFoundError(f"OpenAPI-Verzeichnis nicht gefunden: {SPEC_DIR}")
+    for spec_path in files:
+        with spec_path.open("r", encoding="utf-8") as f:
+            spec = yaml.safe_load(f) or {}
 
-    operations: list[Operation] = []
+        service = detect_service_name(spec_path, spec)
+        base_url = get_base_url(service, spec)
 
-    for spec_file in sorted(SPEC_DIR.glob("*.yaml")):
-        service = service_name_from_file(spec_file)
-
-        if service not in SERVICE_BASE_URLS:
-            print(f"Skip {spec_file.name}: kein Base-URL-Mapping für Service '{service}'")
-            continue
-
-        spec = load_yaml(spec_file)
-        paths = spec.get("paths", {})
-
-        if not isinstance(paths, dict):
-            continue
-
-        for api_path, path_item in paths.items():
-            if not isinstance(path_item, dict):
+        for path_template, methods in (spec.get("paths") or {}).items():
+            if not isinstance(methods, dict):
                 continue
 
-            path_level_params = path_item.get("parameters", [])
-            if not isinstance(path_level_params, list):
-                path_level_params = []
-
-            for method, operation in path_item.items():
-                method_lower = str(method).lower()
-
+            for method, op in methods.items():
+                method_lower = method.lower()
                 if method_lower not in {"get", "post", "put", "patch", "delete"}:
                     continue
-
-                if not isinstance(operation, dict):
+                if not isinstance(op, dict):
                     continue
 
-                operation_level_params = operation.get("parameters", [])
-                if not isinstance(operation_level_params, list):
-                    operation_level_params = []
+                operation_id = op.get("operationId")
+                if not operation_id:
+                    operation_id = make_operation_id(service, method_lower, path_template)
 
-                path_params, query_params = extract_parameters(
-                    path_level=path_level_params,
-                    operation_level=operation_level_params,
-                )
-
-                operation_id = get_operation_id(
-                    service=service,
-                    method=method_lower,
-                    path=str(api_path),
-                    operation=operation,
-                )
-
-                summary = str(operation.get("summary") or operation_id)
-                description = str(operation.get("description") or summary)
-
-                operations.append(
-                    Operation(
-                        operation_id=operation_id,
-                        service=service,
-                        method=method_lower.upper(),
-                        path=str(api_path),
-                        base_url=SERVICE_BASE_URLS[service],
-                        summary=summary,
-                        description=description,
-                        path_params=path_params,
-                        query_params=query_params,
-                        has_body=has_request_body(method_lower, operation),
+                if operation_id in operations:
+                    raise ValueError(
+                        f"Doppelte operationId '{operation_id}' gefunden. "
+                        f"operationId muss eindeutig sein. Datei: {spec_path}"
                     )
-                )
 
-    operation_ids = [op.operation_id for op in operations]
-    duplicates = sorted({item for item in operation_ids if operation_ids.count(item) > 1})
-    if duplicates:
-        raise ValueError(f"Doppelte operationId gefunden: {', '.join(duplicates)}")
+                request_body = op.get("requestBody") or {}
+                has_json_body = "application/json" in (request_body.get("content") or {})
+
+                operations[operation_id] = Operation(
+                    operation_id=operation_id,
+                    service=service,
+                    method=method_upper(method_lower),
+                    base_url=base_url,
+                    path_template=str(path_template),
+                    summary=str(op.get("summary") or ""),
+                    description=str(op.get("description") or op.get("summary") or operation_id),
+                    parameters=list(op.get("parameters") or []),
+                    has_json_body=has_json_body,
+                )
 
     return operations
 
 
-def build_url(operation: Operation, arguments: dict[str, Any]) -> str:
-    path = operation.path
-
-    for param in operation.path_params:
-        if param not in arguments:
-            raise ValueError(f"Pfadparameter fehlt: {param}")
-        path = path.replace("{" + param + "}", str(arguments[param]))
-
-    url = f"{operation.base_url.rstrip('/')}/{path.lstrip('/')}"
-
-    query: dict[str, Any] = {}
-    for param in operation.query_params:
-        if param in arguments and arguments[param] is not None:
-            query[param] = arguments[param]
-
-    if query:
-        url = f"{url}?{urlencode(query, doseq=True)}"
-
-    return url
+def method_upper(method: str) -> str:
+    return method.upper()
 
 
-async def call_rest_api(operation: Operation, arguments: dict[str, Any]) -> dict[str, Any]:
-    url = build_url(operation, arguments)
-    body = arguments.get("body")
+def make_operation_id(service: str, method: str, path_template: str) -> str:
+    cleaned = path_template.strip("/") or "root"
+    cleaned = cleaned.replace("{", "by_").replace("}", "")
+    cleaned = re.sub(r"[^a-zA-Z0-9_]+", "_", cleaned)
+    return f"{service}_{method}_{cleaned}".strip("_")
 
-    async with httpx.AsyncClient(timeout=30.0) as client:
+
+def openapi_type_to_python(schema: dict[str, Any] | None) -> str:
+    if not schema:
+        return "str"
+    t = schema.get("type")
+    if t == "integer":
+        return "int"
+    if t == "number":
+        return "float"
+    if t == "boolean":
+        return "bool"
+    if t == "object":
+        return "dict[str, Any]"
+    if t == "array":
+        return "list[Any]"
+    return "str"
+
+
+def build_tool_description(operation: Operation) -> str:
+    parts = [operation.description or operation.summary or operation.operation_id]
+    parts.append(f"REST: {operation.method} {operation.url_template}")
+    if operation.has_json_body:
+        parts.append("JSON body muss im Parameter 'body' übergeben werden.")
+    return "\n".join(parts)
+
+
+async def invoke_operation(operation: Operation, arguments: dict[str, Any]) -> str:
+    path_values: dict[str, Any] = {}
+    query_values: dict[str, Any] = {}
+    body_value: Any | None = arguments.get("body") if operation.has_json_body else None
+
+    for parameter in operation.parameters:
+        name = parameter.get("name")
+        location = parameter.get("in")
+        if not name:
+            continue
+
+        if location == "path":
+            if name not in arguments:
+                raise ValueError(f"Fehlender Path-Parameter: {name}")
+            path_values[name] = arguments[name]
+        elif location == "query" and name in arguments:
+            query_values[name] = arguments[name]
+
+    url = operation.url_template
+    for name, value in path_values.items():
+        url = url.replace("{" + name + "}", httpx.QueryParams({"x": str(value)})["x"])
+
+    timeout = float(os.getenv("HTTP_TIMEOUT_SECONDS", str(DEFAULT_TIMEOUT_SECONDS)))
+    headers = {"Accept": "application/json"}
+
+    async with httpx.AsyncClient(timeout=timeout) as client:
         response = await client.request(
-            method=operation.method,
-            url=url,
-            json=body if operation.has_body else None,
-            headers={"Accept": "application/json"},
+            operation.method,
+            url,
+            params=query_values or None,
+            json=body_value if operation.has_json_body else None,
+            headers=headers,
         )
 
     content_type = response.headers.get("content-type", "")
-
     try:
-        if "application/json" in content_type:
-            payload: Any = response.json()
+        payload: Any
+        if "application/json" in content_type.lower():
+            payload = response.json()
         else:
             payload = response.text
     except Exception:
@@ -231,117 +235,112 @@ async def call_rest_api(operation: Operation, arguments: dict[str, Any]) -> dict
     result = {
         "status_code": response.status_code,
         "method": operation.method,
-        "url": url,
-        "ok": 200 <= response.status_code < 300,
+        "url": str(response.request.url),
+        "ok": response.is_success,
         "response": payload,
     }
 
-    if response.status_code >= 400:
-        raise RuntimeError(json.dumps(result, ensure_ascii=False))
+    if not response.is_success:
+        # Als Tool-Result zurückgeben, nicht den MCP-Server hart abbrechen lassen.
+        return json.dumps(result, ensure_ascii=False, indent=2)
 
-    return result
+    return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-def create_tool_function(operation: Operation):
-    parameter_names = [*operation.path_params, *operation.query_params]
+def sanitize_identifier(name: str) -> str:
+    cleaned = re.sub(r"\W", "_", name)
+    if not cleaned or cleaned[0].isdigit():
+        cleaned = f"param_{cleaned}"
+    return cleaned
 
-    if operation.has_body:
-        parameter_names.append("body")
 
-    signature_parameters = []
+def create_tool_function(operation: Operation) -> Callable[..., Any]:
+    """Erzeugt eine echte async Funktion mit passender Signatur für FastMCP."""
+    params: list[str] = []
+    arg_map_entries: list[str] = []
 
-    for name in parameter_names:
-        if name == "body":
-            signature_parameters.append(
-                inspect.Parameter(
-                    name="body",
-                    kind=inspect.Parameter.KEYWORD_ONLY,
-                    default=None,
-                    annotation=dict[str, Any],
-                )
-            )
+    for parameter in operation.parameters:
+        name = str(parameter.get("name") or "")
+        if not name:
+            continue
+        if parameter.get("in") not in {"path", "query"}:
+            continue
+
+        py_name = sanitize_identifier(name)
+        schema = parameter.get("schema") or {}
+        py_type = openapi_type_to_python(schema)
+        required = bool(parameter.get("required", False)) or parameter.get("in") == "path"
+
+        if required:
+            params.append(f"{py_name}: {py_type}")
         else:
-            signature_parameters.append(
-                inspect.Parameter(
-                    name=name,
-                    kind=inspect.Parameter.KEYWORD_ONLY,
-                    default=None,
-                    annotation=str,
-                )
-            )
+            params.append(f"{py_name}: {py_type} | None = None")
 
-    signature = inspect.Signature(
-        parameters=signature_parameters,
-        return_annotation=dict[str, Any],
-    )
+        arg_map_entries.append(f"        {name!r}: {py_name},")
 
-    async def tool_function(**kwargs: Any) -> dict[str, Any]:
-        cleaned = {key: value for key, value in kwargs.items() if value is not None}
-        return await call_rest_api(operation, cleaned)
+    if operation.has_json_body:
+        params.append("body: dict[str, Any]")
+        arg_map_entries.append("        'body': body,")
 
-    tool_function.__name__ = operation.operation_id
-    tool_function.__doc__ = operation.description
-    tool_function.__signature__ = signature
+    params_source = ", ".join(params)
+    function_name = sanitize_identifier(operation.operation_id)
+    source = f"""
+async def {function_name}({params_source}) -> str:
+    arguments = {{
+{chr(10).join(arg_map_entries)}
+    }}
+    arguments = {{k: v for k, v in arguments.items() if v is not None}}
+    return await _invoke(_operation, arguments)
+"""
 
-    return tool_function
+    namespace: dict[str, Any] = {
+        "Any": Any,
+        "_invoke": invoke_operation,
+        "_operation": operation,
+    }
+    exec(source, namespace)
+    fn = namespace[function_name]
+    fn.__name__ = operation.operation_id
+    fn.__qualname__ = operation.operation_id
+    fn.__doc__ = build_tool_description(operation)
+    return fn
 
 
-def create_mcp_server() -> FastMCP:
+def build_mcp_server(operations: dict[str, Operation]) -> FastMCP:
     mcp = FastMCP(
-        name="autoshop-openapi-wrapper",
-        stateless_http=True,
-        json_response=True,
+        name=os.getenv("MCP_SERVER_NAME", "autoshop-openapi-wrapper"),
+        json_response=env_bool("MCP_JSON_RESPONSE", True),
     )
 
-    operations = load_operations()
-
-    print(f"OpenAPI spec dir: {SPEC_DIR}")
-    print("Registered MCP tools:")
-
-    for operation in operations:
-        tool_function = create_tool_function(operation)
-
-        mcp.tool(
-            name=operation.operation_id,
-            description=operation.description,
-        )(tool_function)
-
-        print(
-            f"- {operation.operation_id}: "
-            f"{operation.method} {operation.base_url}{operation.path}"
-        )
+    for operation in operations.values():
+        fn = create_tool_function(operation)
+        # FastMCP liest Name, Docstring und Signatur der Funktion aus.
+        mcp.tool(name=operation.operation_id, description=build_tool_description(operation))(fn)
 
     return mcp
 
 
-mcp = create_mcp_server()
+def print_startup_info(operations: dict[str, Operation], spec_dir: Path) -> None:
+    print(f"OpenAPI spec dir: {spec_dir}", file=sys.stderr)
+    print("Registered MCP tools:", file=sys.stderr)
+    for op in operations.values():
+        print(
+            f"- {op.operation_id}: {op.method} {op.url_template}",
+            file=sys.stderr,
+        )
 
 
-@contextlib.asynccontextmanager
-async def lifespan(app: Starlette):
-    async with mcp.session_manager.run():
-        yield
+def main() -> None:
+    spec_dir = get_spec_dir()
+    operations = load_openapi_specs(spec_dir)
+    print_startup_info(operations, spec_dir)
+    mcp = build_mcp_server(operations)
 
-
-app = Starlette(
-    routes=[
-        Mount("/", app=mcp.streamable_http_app()),
-    ],
-    lifespan=lifespan,
-)
-
-app = CORSMiddleware(
-    app,
-    allow_origins=["*"],
-    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["*"],
-    expose_headers=["Mcp-Session-Id"],
-)
+    transport = os.getenv("MCP_TRANSPORT", "streamable-http")
+    # FastMCP Standard: streamable-http auf /mcp, Port 8000.
+    # Für lokale Client-Integration kann MCP_TRANSPORT=stdio gesetzt werden.
+    mcp.run(transport=transport)
 
 
 if __name__ == "__main__":
-    uvicorn.run(
-        app,
-        host=HOST,
-        port=PORT,
-    )
+    main()
