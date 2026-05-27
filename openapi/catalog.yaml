@@ -11,6 +11,7 @@ servers:
 paths:
   /catalog/api:
     get:
+      operationId: catalog_list_items    
       summary: Get all catalog items
       description: Retrieve a list of all items in the catalog.
       responses:
@@ -24,6 +25,7 @@ paths:
                   $ref: '#/components/schemas/CatalogItem'
   /catalog/api/{itemId}:
     get:
+      operationId: catalog_get_item    
       summary: Get catalog item by ID
       description: Retrieve details of a specific catalog item by its ID.
       parameters:
