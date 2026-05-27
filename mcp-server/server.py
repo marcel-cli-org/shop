@@ -310,7 +310,9 @@ def build_mcp_server(operations: dict[str, Operation]) -> FastMCP:
     mcp = FastMCP(
         name=os.getenv("MCP_SERVER_NAME", "autoshop-openapi-wrapper"),
         json_response=env_bool("MCP_JSON_RESPONSE", True),
-    )
+        host="0.0.0.0",
+        port=8000,
+    )    
 
     for operation in operations.values():
         fn = create_tool_function(operation)
