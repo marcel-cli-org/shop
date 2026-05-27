@@ -89,7 +89,7 @@ MCP_TRANSPORT=stdio python server.py
 
 Wichtig: Den Build aus dem Root-Verzeichnis `autoshop-ms` starten, damit Docker sowohl `mcp-server` als auch `openapi` sieht.
 
-    docker build -f Dockerfile -t registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/mcp-server:3.2.0 .
+    docker build -f mcp-server/Dockerfile -t registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/mcp-server:3.2.0 .
     docker run --rm -p 8000:8000 registry.gitlab.com/ch-mc-b/autoshop-ms/app/shop/mcp-server:3.2.0
 
 ## Testen
