@@ -2,10 +2,11 @@ apiVersion: backstage.io/v1alpha1
 kind: System
 metadata:
   name: shop-system
-  title: Shop System
+  #title: Shop System
   description: Contains services related to the customer-facing online shop, including catalog, customer accounts, orders, and the webshop.
   annotations:
-    gitlab.com/project-slug: ch-mc-b/autoshop-ms/app/shop
+    # gitlab.com/project-slug: ch-mc-b/autoshop-ms/app/shop
+    gitlab.com/project-id: "58221745"
     backstage.io/source-location: url:https://gitlab.com/ch-mc-b/autoshop-ms/app/shop
     backstage.io/techdocs-ref: url:https://gitlab.com/ch-mc-b/autoshop-ms/app/shop
 spec:
@@ -21,6 +22,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-id: shop-catalog    
     gitlab.com/project-slug: ch-mc-b/autoshop-ms/app/shop
+    # gitlab.com/project-id: "58221745"    
 spec:
   type: service
   lifecycle: production
@@ -52,6 +54,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-id: shop-customer  
     gitlab.com/project-slug: ch-mc-b/autoshop-ms/app/shop
+    # gitlab.com/project-id: "58221745"    
 spec:
   type: service
   lifecycle: production
@@ -83,6 +86,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-id: shop-order  
     gitlab.com/project-slug: ch-mc-b/autoshop-ms/app/shop
+    # gitlab.com/project-id: "58221745"    
     backstage.io/source-location: url:https://gitlab.com/ch-mc-b/autoshop-ms/app/shop
     backstage.io/techdocs-ref: url:https://gitlab.com/ch-mc-b/autoshop-ms/app/shop        
 spec:
@@ -124,6 +128,7 @@ metadata:
   annotations:
     backstage.io/kubernetes-id: shop-webshop    
     gitlab.com/project-slug: ch-mc-b/autoshop-ms/app/shop
+    # gitlab.com/project-id: "58221745"    
 spec:
   type: website
   lifecycle: production

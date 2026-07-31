@@ -15,8 +15,8 @@ servers:
 paths:
   /order/api:
     get:
+      operationId: order_list_items     
       summary: Get a list of orders
-      operationId: getOrders
       responses:
         '200':
           description: A list of orders
@@ -27,8 +27,8 @@ paths:
                 items:
                   $ref: '#/components/schemas/Order'
     post:
+      operationId: order_new  
       summary: Create a new order
-      operationId: createOrder
       requestBody:
         required: true
         content:
@@ -44,8 +44,8 @@ paths:
                 $ref: '#/components/schemas/Order'
   /order/api/{orderId}:
     get:
+      operationId: order_get_item     
       summary: Get details of a specific order
-      operationId: getOrderById
       parameters:
         - name: orderId
           in: path
@@ -63,8 +63,8 @@ paths:
         '404':
           description: Order not found
     put:
+      operationId: order_update      
       summary: Update an existing order
-      operationId: updateOrder
       parameters:
         - name: orderId
           in: path
@@ -88,8 +88,8 @@ paths:
         '404':
           description: Order not found
     delete:
+      operationId: order_delete     
       summary: Delete an order
-      operationId: deleteOrder
       parameters:
         - name: orderId
           in: path

@@ -11,6 +11,7 @@ servers:
 paths:
   /customer/api:
     get:
+      operationId: customer_list_items        
       summary: Get all customer items
       description: Retrieve a list of all items in the customer.
       responses:
@@ -24,6 +25,7 @@ paths:
                   $ref: '#/components/schemas/CustomerItem'
   /customer/api/{item_id}:
     get:
+      operationId: customer_get_item      
       summary: Get a customer item by ID
       description: Retrieve details of a specific customer item by its ID.
       parameters:
